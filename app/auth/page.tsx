@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUsername } from '@/hooks/use-username'
+import { trackEvent } from '@/lib/pendo-track'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel, FieldDescription } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -44,6 +45,11 @@ export default function AuthPage() {
         },
       })
     }
+
+    // Sign-in succeeded: username stored and visitor identified
+    trackEvent('Signed in with username', {
+      username_length: trimmed.length,
+    })
 
     router.replace('/dashboard')
   }

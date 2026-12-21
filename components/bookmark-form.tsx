@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { TagInput } from '@/components/tag-input'
 import { createBookmark, updateBookmark, checkDuplicateUrl } from '@/app/actions/bookmarks'
+import { trackEvent } from '@/lib/pendo-track'
 import type { Bookmark, BookmarkInput, Collection } from '@/lib/types'
 
 interface BookmarkFormProps {
@@ -67,6 +68,14 @@ export function BookmarkForm({ isOpen, onClose, username, bookmark, collections 
     }
     const result = await checkDuplicateUrl(username, formData.url)
     if (result.success && result.data) {
+      // Only count a new warning, not a repeat blur while it is already showing
+      if (!duplicateWarning) {
+        trackEvent('Duplicate bookmark URL detected', {
+          existing_is_favorite: result.data.isFavorite,
+          existing_priority: result.data.priority,
+          existing_tag_count: result.data.tags.length,
+        })
+      }
       setDuplicateWarning({
         message: `A bookmark with this URL already exists: "${result.data.title}"`,
         bookmarkId: result.data.id,
@@ -109,12 +118,32 @@ export function BookmarkForm({ isOpen, onClose, username, bookmark, collections 
       }
 
       if (result.success) {
+        const bookmarkProperties = {
+          priority: formData.priority,
+          is_favorite: formData.isFavorite,
+          tag_count: formData.tags.length,
+          has_description: Boolean(formData.description?.trim()),
+          has_collection: Boolean(formData.collectionId),
+        }
+        if (bookmark) {
+          // Changes to an existing bookmark saved by the server
+          trackEvent('Bookmark updated', {
+            ...bookmarkProperties,
+            url_changed: formData.url !== bookmark.url,
+          })
+        } else {
+          // New bookmark saved by the server
+          trackEvent('Bookmark created', {
+            ...bookmarkProperties,
+            duplicate_warning_shown: duplicateWarning !== null,
+          })
+        }
         onClose()
       } else {
         setError(result.error || 'Failed to save bookmark')
       }
-    } catch (err: any) {
-      setError(err.message || 'An error occurred')
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'An error occurred')
     } finally {
       setIsSubmitting(false)
     }
