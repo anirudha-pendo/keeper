@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Add01Icon } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner'
+import { trackEvent } from '@/lib/pendo-track'
 import type { Bookmark, Collection } from '@/lib/types'
 
 export default function CollectionsPage() {
@@ -20,12 +21,6 @@ export default function CollectionsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editingCollection, setEditingCollection] = useState<Collection | undefined>()
-
-  useEffect(() => {
-    if (username) {
-      loadData()
-    }
-  }, [username])
 
   const loadData = async () => {
     if (!username) return
@@ -43,6 +38,14 @@ export default function CollectionsPage() {
     setIsLoading(false)
   }
 
+  useEffect(() => {
+    if (username) {
+      // Loads collections and bookmarks from the server once a username is known
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadData()
+    }
+  }, [username])
+
   const getBookmarkCount = (collectionId: string) => {
     return bookmarks.filter((b) => b.collectionId === collectionId).length
   }
@@ -52,6 +55,10 @@ export default function CollectionsPage() {
     const result = await createCollection(username, data)
     if (result.success) {
       toast.success('Collection created')
+      trackEvent('Collection created', {
+        color: data.color,
+        has_description: Boolean(data.description?.trim()),
+      })
       loadData()
     } else {
       throw new Error(result.error)
@@ -63,6 +70,13 @@ export default function CollectionsPage() {
     const result = await updateCollection(username, editingCollection.id, data)
     if (result.success) {
       toast.success('Collection updated')
+      trackEvent('Collection updated', {
+        color: data.color,
+        has_description: Boolean(data.description?.trim()),
+        name_changed: data.name !== editingCollection.name,
+        description_changed: (data.description || '') !== (editingCollection.description || ''),
+        color_changed: data.color !== editingCollection.color,
+      })
       loadData()
     } else {
       throw new Error(result.error)
@@ -74,6 +88,10 @@ export default function CollectionsPage() {
     const result = await deleteCollection(username, id)
     if (result.success) {
       toast.success('Collection deleted')
+      // The collection's bookmarks are unassigned when it is removed
+      trackEvent('Collection deleted', {
+        unassigned_bookmark_count: getBookmarkCount(id),
+      })
       loadData()
     }
   }

@@ -22,6 +22,7 @@ import {
 import { toast } from 'sonner'
 import type { Bookmark } from '@/lib/types'
 import { toggleFavorite, deleteBookmark } from '@/app/actions/bookmarks'
+import { trackEvent } from '@/lib/pendo-track'
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog'
 
 interface BookmarkCardProps {
@@ -42,12 +43,26 @@ export function BookmarkCard({ bookmark, username, onEdit, onDelete }: BookmarkC
     const result = await toggleFavorite(username, bookmark.id, bookmark.isFavorite)
     if (!result.success) {
       setIsFavorite(!newState)
+    } else {
+      // The server saves the opposite of the state it was sent
+      trackEvent('Bookmark favorite state changed', {
+        is_favorite: !bookmark.isFavorite,
+        priority: bookmark.priority,
+        tag_count: bookmark.tags.length,
+      })
     }
   }
 
   const handleDelete = async () => {
     const result = await deleteBookmark(username, bookmark.id)
     if (result.success) {
+      // Bookmark permanently removed by the server
+      trackEvent('Bookmark deleted', {
+        was_favorite: bookmark.isFavorite,
+        priority: bookmark.priority,
+        tag_count: bookmark.tags.length,
+        had_collection: Boolean(bookmark.collectionId),
+      })
       setShowDeleteDialog(false)
       onDelete?.()
     }
@@ -253,7 +268,7 @@ export function BookmarkCard({ bookmark, username, onEdit, onDelete }: BookmarkC
           <AlertDialogHeader>
             <AlertDialogTitle>Delete bookmark?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the bookmark "{bookmark.title}".
+              This action cannot be undone. This will permanently delete the bookmark &quot;{bookmark.title}&quot;.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

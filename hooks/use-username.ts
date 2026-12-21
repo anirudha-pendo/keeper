@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { trackEvent } from '@/lib/pendo-track'
 
 const USERNAME_KEY = 'keeper-username'
 
@@ -10,6 +11,8 @@ export function useUsername() {
 
   useEffect(() => {
     const stored = localStorage.getItem(USERNAME_KEY)
+    // localStorage is only available after mount, so the stored value is read here
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUsernameState(stored)
     setIsLoading(false)
   }, [])
@@ -20,6 +23,10 @@ export function useUsername() {
   }
 
   const clearUsername = () => {
+    // Fire before the username is cleared so the event is tied to the visitor
+    if (localStorage.getItem(USERNAME_KEY)) {
+      trackEvent('Signed out')
+    }
     localStorage.removeItem(USERNAME_KEY)
     setUsernameState(null)
   }

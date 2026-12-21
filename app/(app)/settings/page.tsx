@@ -10,6 +10,7 @@ import { ImportDialog } from '@/components/import-dialog'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { trackEvent } from '@/lib/pendo-track'
 import { toast } from 'sonner'
 import type { BookmarkInput } from '@/lib/types'
 
@@ -27,6 +28,7 @@ export default function SettingsPage() {
   const [showImportDialog, setShowImportDialog] = useState(false)
   const [importBookmarksList, setImportBookmarksList] = useState<BookmarkInput[]>([])
   const [importDuplicates, setImportDuplicates] = useState<Set<string>>(new Set())
+  const [importFormat, setImportFormat] = useState<'json' | 'html'>('json')
   const jsonFileRef = useRef<HTMLInputElement>(null)
   const htmlFileRef = useRef<HTMLInputElement>(null)
 
@@ -41,6 +43,13 @@ export default function SettingsPage() {
       a.download = `keeper-${username}-bookmarks.json`
       a.click()
       URL.revokeObjectURL(url)
+
+      // JSON file of all bookmarks downloaded
+      trackEvent('Bookmarks exported', {
+        export_format: 'json',
+        bookmark_count: result.data.length,
+        favorite_count: result.data.filter((b) => b.isFavorite).length,
+      })
     }
   }
 
@@ -89,9 +98,20 @@ export default function SettingsPage() {
 
       setImportBookmarksList(parsed)
       setImportDuplicates(duplicates)
+      setImportFormat(format)
       setShowImportDialog(true)
-    } catch (err: any) {
-      toast.error(`Failed to parse file: ${err.message}`)
+
+      // File parsed and the import preview shows new and duplicate counts
+      const duplicateCount = parsed.filter((b) => duplicates.has(b.url)).length
+      trackEvent('Import file parsed', {
+        import_format: format,
+        file_size_kb: Math.round(file.size / 1024),
+        total_count: parsed.length,
+        new_count: parsed.length - duplicateCount,
+        duplicate_count: duplicateCount,
+      })
+    } catch (err) {
+      toast.error(`Failed to parse file: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
 
@@ -100,6 +120,12 @@ export default function SettingsPage() {
     const result = await importBookmarks(username, bookmarks)
     if (result.success && result.data) {
       toast.success(`Imported ${result.data.imported} bookmark${result.data.imported !== 1 ? 's' : ''}`)
+      // New bookmarks from the file saved by the server
+      trackEvent('Bookmarks imported', {
+        import_format: importFormat,
+        imported_count: result.data.imported,
+        skipped_count: result.data.skipped,
+      })
       setShowImportDialog(false)
     } else {
       toast.error(result.error || 'Import failed')
@@ -107,10 +133,11 @@ export default function SettingsPage() {
   }
 
   const handleLogout = () => {
+    // Clear the username first so the Signed out event is sent before the Pendo session ends
+    clearUsername()
     if (typeof pendo !== 'undefined') {
       pendo.clearSession()
     }
-    clearUsername()
     router.replace('/auth')
   }
 
