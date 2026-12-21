@@ -48,6 +48,9 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
+      '@pendo/web-sdk':
+        specifier: https://registry.npmjs.org/@pendo/web-sdk/-/web-sdk-2.354.1.tgz
+        version: 2.354.1
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.1.18
@@ -665,6 +668,11 @@ packages:
 
   '@open-draft/until@2.1.0':
     resolution: {integrity: sha512-U69T3ItWHvLwGg5eJ0n3I62nWuE6ilHlmz7zM0npLBRvPRd7e6NYmg54vvRtP5mZG7kZqZCFVdsTWo7BPtBujg==}
+
+  '@pendo/web-sdk@2.354.1':
+    resolution: {integrity: sha512-DxCyJpAp+AEe9G/Cm69GADlO9nipVCdAYZMRrmj5y+f9Uf350kCh5hXR942xHVWguTfQVm8jx88yJACMDsadmw==}
+    engines: {node: '>=12'}
+    hasBin: true
 
   '@radix-ui/number@1.1.1':
     resolution: {integrity: sha512-MkKCwxlXTgz6CFoJx3pCwn07GKp36+aZyu/u2Ln2VrA5DcdyCZkASEDBTd8x5whTQQL5CiYf4prXKLcgQdv29g==}
@@ -4380,6 +4388,10 @@ snapshots:
       outvariant: 1.4.3
 
   '@open-draft/until@2.1.0': {}
+
+  '@pendo/web-sdk@2.354.1':
+    dependencies:
+      minimist: 1.2.8
 
   '@radix-ui/number@1.1.1': {}
 
