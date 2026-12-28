@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "pendo build create --manifest=.pendo-build/dev-manifest.json --output=lib/pendo-build.js && next dev",
-    "build": "pendo build create --manifest=.pendo-build/manifest.json --output=lib/pendo-build.js && next build && pendo build register --manifest=.pendo-build/manifest.json --apiKey=64706d66-c51c-460d-ac68-b8165c7ef53e --env=io --endpoint=https://data.pendo.io",
-    "build:register": "pendo build register --manifest=.pendo-build/manifest.json --apiKey=64706d66-c51c-460d-ac68-b8165c7ef53e --env=io --endpoint=https://data.pendo.io",
+    "build": "pendo build create --manifest=.pendo-build/manifest.json --output=lib/pendo-build.js && next build && pendo build register --manifest=.pendo-build/manifest.json --apiKey=cca4027f-8db7-44d1-ad83-b083e448ae32 --env=io --endpoint=https://data.pendo-dev.pendo-dev.com",
+    "build:register": "pendo build register --manifest=.pendo-build/manifest.json --apiKey=cca4027f-8db7-44d1-ad83-b083e448ae32 --env=io --endpoint=https://data.pendo-dev.pendo-dev.com",
     "start": "next start",
     "lint": "eslint"
   },
