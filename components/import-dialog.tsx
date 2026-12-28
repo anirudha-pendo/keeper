@@ -45,7 +45,7 @@ export function ImportDialog({ isOpen, onClose, bookmarks, duplicateUrls, onConf
               <p className="text-[10px] text-muted-foreground">Total found</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-green-600">{newBookmarks.length}</p>
+              <p className="text-2xl font-bold text-primary">{newBookmarks.length}</p>
               <p className="text-[10px] text-muted-foreground">New</p>
             </div>
             <div className="text-center">
